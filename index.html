@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Bíblico — 200 Perguntas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+  --ouro: #c9a84c;
+  --ouro-claro: #e8c97e;
+  --ouro-escuro: #8a6820;
+  --fundo: #0d0a06;
+  --fundo2: #1a1408;
+  --fundo3: #251d0e;
+  --texto: #f0e6c8;
+  --texto-fraco: #9e8a62;
+  --acerto: #4caf7d;
+  --erro: #c0392b;
+  --borda: rgba(201,168,76,0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Crimson Pro', Georgia, serif;
+  background: var(--fundo);
+  color: var(--texto);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(201,168,76,0.06) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#quizContainer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 760px;
+  padding: 20px;
+}
+
+#telaInicio {
+  text-align: center;
+  animation: fadeIn 1s ease;
+}
+
+.ornamento {
+  color: var(--ouro);
+  font-size: 2rem;
+  letter-spacing: 12px;
+  opacity: 0.6;
+}
+
+#telaInicio h1 {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  color: var(--ouro-claro);
+  line-height: 1.2;
+  margin: 16px 0;
+  text-shadow: 0 0 40px rgba(201,168,76,0.4);
+}
+
+#telaInicio p {
+  font-size: 1.15rem;
+  color: var(--texto-fraco);
+  font-style: italic;
+  margin-bottom: 32px;
+  line-height: 1.7;
+}
+
+.btn-inicio {
+  background: linear-gradient(135deg, var(--ouro-escuro), var(--ouro), var(--ouro-escuro));
+  background-size: 200% 200%;
+  color: #1a1408;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1rem;
+  font-weight: 900;
+  border: none;
+  padding: 16px 48px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  transition: all 0.3s;
+  animation: shimmer 3s infinite;
+}
+
+.btn-inicio:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(201,168,76,0.5);
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.nivel-badge {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.65rem;
+  color: var(--ouro);
+  letter-spacing: 2px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid var(--borda);
+  padding: 4px 12px;
+}
+
+.pontuacao {
+  font-size: 1rem;
+  color: var(--ouro-claro);
+  font-weight: 600;
+}
+
+.progresso-texto {
+  font-size: 0.85rem;
+  color: var(--texto-fraco);
+}
+
+.barra-container {
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.barra-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ouro-escuro), var(--ouro));
+  transition: width 0.5s ease;
+  position: relative;
+}
+
+.barra-fill::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 6px;
+  height: 7px;
+  background: var(--ouro-claro);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--ouro);
+}
+
+.card-pergunta {
+  background: var(--fundo2);
+  border: 1px solid var(--borda);
+  padding: 32px;
+  margin-bottom: 20px;
+  position: relative;
+  animation: slideUp 0.4s ease;
+}
+
+.card-pergunta::before,
+.card-pergunta::after {
+  content: '\2736';
+  position: absolute;
+  color: var(--ouro);
+  opacity: 0.4;
+  font-size: 0.7rem;
+}
+
+.card-pergunta::before {
+  top: 10px;
+  left: 14px;
+}
+
+.card-pergunta::after {
+  bottom: 10px;
+  right: 14px;
+}
+
+.numero-pergunta {
+  font-size: 0.75rem;
+  color: var(--texto-fraco);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.texto-pergunta {
+  font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+  line-height: 1.65;
+  color: var(--texto);
+  font-style: italic;
+}
+
+.opcoes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 500px) {
+  .opcoes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-opcao {
+  background: var(--fundo3);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 1rem;
+  padding: 16px 20px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.4;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-opcao::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ouro);
+  transform: scaleY(0);
+  transition: transform 0.2s;
+}
+
+.btn-opcao:not(:disabled):hover {
+  border-color: var(--ouro);
+  background: rgba(201,168,76,0.08);
+  transform: translateX(3px);
+}
+
+.btn-opcao:not(:disabled):hover::before {
+  transform: scaleY(1);
+}
+
+.btn-opcao.correta {
+  background: rgba(76,175,125,0.15);
+  border-color: var(--acerto);
+  color: #7ee8b0;
+}
+
+.btn-opcao.errada {
+  background: rgba(192,57,43,0.15);
+  border-color: var(--erro);
+  color: #e87e7e;
+}
+
+.btn-opcao:disabled {
+  cursor: default;
+}
+
+.feedback-box {
+  border: 1px solid var(--borda);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s ease;
+}
+
+.feedback-box.acerto {
+  border-color: var(--acerto);
+  background: rgba(76,175,125,0.08);
+  color: #7ee8b0;
+}
+
+.feedback-box.erro {
+  border-color: var(--erro);
+  background: rgba(192,57,43,0.08);
+  color: #e8a0a0;
+}
+
+.feedback-ref {
+  font-size: 0.8rem;
+  color: var(--ouro);
+  margin-top: 6px;
+  letter-spacing: 1px;
+  font-style: normal;
+}
+
+.btn-proxima {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--ouro);
+  color: var(--ouro);
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-proxima:hover {
+  background: rgba(201,168,76,0.12);
+  box-shadow: 0 0 20px rgba(201,168,76,0.2);
+}
+
+.resultado-nivel {
+  text-align: center;
+  padding: 40px 20px;
+  animation: fadeIn 0.5s ease;
+}
+
+.resultado-nivel h2 {
+  font-family: 'Cinzel Decorative', serif;
+  color: var(--ouro-claro);
+  font-size: 1.4rem;
+  margin: 16px 0 8px;
+}
+
+.resultado-nivel .nota {
+  font-size: 3.5rem;
+  color: var(--ouro);
+  font-weight: 300;
+}
+
+.resultado-nivel p {
+  color: var(--texto-fraco);
+  font-size: 1.05rem;
+  font-style: italic;
+  margin-bottom: 28px;
+  line-height: 1.7;
+}
+
+.estrelas {
+  font-size: 1.8rem;
+  letter-spacing: 4px;
+  margin: 10px 0 20px;
+}
+
+.resultado-final {
+  text-align: center;
+  padding: 50px 20px;
+  animation: fadeIn 0.8s ease;
+}
+
+.resultado-final h1 {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--ouro-claro);
+  margin: 16px 0;
+  line-height: 1.3;
+}
+
+.resultado-final .total-score {
+  font-size: 5rem;
+  color: var(--ouro);
+  line-height: 1;
+  font-weight: 300;
+  text-shadow: 0 0 40px rgba(201,168,76,0.5);
+}
+
+.resultado-final .sub-score {
+  font-size: 1.1rem;
+  color: var(--texto-fraco);
+  margin-bottom: 24px;
+  font-style: italic;
+}
+
+.versiculo-final {
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--texto-fraco);
+  border-top: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+  padding: 20px;
+  margin: 24px 0;
+  line-height: 1.8;
+}
+
+.versiculo-final cite {
+  display: block;
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--ouro);
+  letter-spacing: 2px;
+  margin-top: 8px;
+}
+
+.divisor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--ouro);
+  opacity: 0.4;
+  font-size: 0.7rem;
+  letter-spacing: 6px;
+}
+
+.divisor::before,
+.divisor::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ouro);
+  opacity: 0.3;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="quizContainer">
+  <div id="telaInicio">
+    <div class="ornamento">&#10022; &#10022; &#10022;</div>
+    <h1>Quiz Bíblico</h1>
+    <p>200 perguntas &bull; 20 níveis de sabedoria<br>
+    &ldquo;Lâmpada para os meus pés é a tua palavra&rdquo; &mdash; Sl 119:105</p>
+    <div class="divisor">&#10022;</div>
+    <button class="btn-inicio" onclick="iniciar()">COMEÇAR O DESAFIO</button>
+  </div>
+</div>
+
+<script>
+
+"use strict";
+
+// ============================================================
+// DADOS — PERSONAGENS
+// ============================================================
+
+var personagens = [
+  { nome: "Adão" },
+  { nome: "Eva" },
+  { nome: "Noé" },
+  { nome: "Abraão" },
+  { nome: "Sara" },
+  { nome: "Isaque" },
+  { nome: "Jacó" },
+  { nome: "José" },
+  { nome: "Moisés" },
+  { nome: "Arão" },
+  { nome: "Josué" },
+  { nome: "Débora" },
+  { nome: "Gideão" },
+  { nome: "Sansão" },
+  { nome: "Rute" },
+  { nome: "Samuel" },
+  { nome: "Saul" },
+  { nome: "Davi" },
+  { nome: "Salomão" },
+  { nome: "Elias" },
+  { nome: "Eliseu" },
+  { nome: "Isaías" },
+  { nome: "Jeremias" },
+  { nome: "Daniel" },
+  { nome: "Ester" },
+  { nome: "Jó" },
+  { nome: "Jonas" },
+  { nome: "Ezequias" },
+  { nome: "Neemias" },
+  { nome: "Esdras" },
+  { nome: "Pedro" },
+  { nome: "Paulo" },
+  { nome: "João" },
+  { nome: "Tiago" },
+  { nome: "Filipe" },
+  { nome: "Barnabé" },
+  { nome: "Estêvão" },
+  { nome: "Maria" },
+  { nome: "José (pai de Jesus)" },
+  { nome: "Zacarias" },
+  { nome: "Isabel" },
+  { nome: "João Batista" },
+  { nome: "Nicodemos" },
+  { nome: "Lázaro" },
+  { nome: "Marta" },
+  { nome: "Maria Madalena" },
+  { nome: "Jesus" },
+  { nome: "Pilatos" },
+  { nome: "Herodes" },
+  { nome: "Judas Iscariotes" }
+];
+
+// ============================================================
+// DADOS — EVENTOS
+// ============================================================
+
+var eventos = [
+  { sujeito: "Noé", descricao: "construiu uma arca por mandado de Deus", ref: "Gênesis 6" },
+  { sujeito: "Abraão", descricao: "foi chamado a deixar Ur dos Caldeus", ref: "Gênesis 12:1" },
+  { sujeito: "Moisés", descricao: "recebeu os Dez Mandamentos no Sinai", ref: "Êxodo 20" },
+  { sujeito: "Davi", descricao: "matou Golias com uma pedra e uma funda", ref: "1 Samuel 17" },
+  { sujeito: "Salomão", descricao: "construiu o primeiro Templo em Jerusalém", ref: "1 Reis 6" },
+  { sujeito: "Elias", descricao: "foi arrebatado ao céu em um carro de fogo", ref: "2 Reis 2:11" },
+  { sujeito: "Daniel", descricao: "foi lançado na cova dos leões e sobreviveu", ref: "Daniel 6" },
+  { sujeito: "Jonas", descricao: "ficou três dias dentro de um grande peixe", ref: "Jonas 1-2" },
+  { sujeito: "Ester", descricao: "salvou o povo judeu intercedendo perante o rei", ref: "Ester 4-5" },
+  { sujeito: "Pedro", descricao: "negou Jesus três vezes antes do galo cantar", ref: "Mateus 26:69-75" },
+  { sujeito: "Paulo", descricao: "foi convertido no caminho de Damasco", ref: "Atos 9" },
+  { sujeito: "João Batista", descricao: "batizou Jesus no rio Jordão", ref: "Mateus 3:13-17" },
+  { sujeito: "Judas Iscariotes", descricao: "traiu Jesus por trinta moedas de prata", ref: "Mateus 26:15" },
+  { sujeito: "Josué", descricao: "liderou Israel na conquista de Canaã", ref: "Josué 1" },
+  { sujeito: "Débora", descricao: "foi juíza e profetisa em Israel", ref: "Juízes 4" },
+  { sujeito: "Sansão", descricao: "derrubou o templo dos filisteus com suas próprias mãos", ref: "Juízes 16:28-30" },
+  { sujeito: "Rute", descricao: "acompanhou Noemi de volta a Belém e se tornou ancestral de Davi", ref: "Rute 1-4" },
+  { sujeito: "Samuel", descricao: "ungiu Davi como rei de Israel", ref: "1 Samuel 16" },
+  { sujeito: "Eliseu", descricao: "multiplicou o azeite da viúva e ressuscitou o filho da sunamita", ref: "2 Reis 4" },
+  { sujeito: "Neemias", descricao: "reconstruiu os muros de Jerusalém em 52 dias", ref: "Neemias 6:15" },
+  { sujeito: "Adão", descricao: "foi o primeiro ser humano criado por Deus", ref: "Gênesis 2:7" },
+  { sujeito: "Eva", descricao: "foi formada da costela de Adão", ref: "Gênesis 2:22" },
+  { sujeito: "José", descricao: "foi vendido como escravo pelos próprios irmãos", ref: "Gênesis 37:28" },
+  { sujeito: "Moisés", descricao: "abriu o Mar Vermelho por ordem de Deus", ref: "Êxodo 14" },
+  { sujeito: "Jó", descricao: "perdeu tudo o que tinha mas permaneceu fiel a Deus", ref: "Jó 1-2" },
+  { sujeito: "Maria Madalena", descricao: "foi a primeira a ver Jesus ressurreto", ref: "João 20:14-16" },
+  { sujeito: "Estêvão", descricao: "foi o primeiro mártir cristão registrado", ref: "Atos 7:59-60" },
+  { sujeito: "Zacarias", descricao: "ficou mudo por não crer na promessa do anjo sobre o filho", ref: "Lucas 1:20" },
+  { sujeito: "Nicodemos", descricao: "visitou Jesus à noite para entender o novo nascimento", ref: "João 3:1-2" },
+  { sujeito: "Abraão", descricao: "foi chamado para oferecer Isaque em sacrifício no monte Moriá", ref: "Gênesis 22" },
+  { sujeito: "Gideão", descricao: "venceu o exército de Midiã com apenas 300 homens", ref: "Juízes 7" },
+  { sujeito: "Saul", descricao: "foi o primeiro rei de Israel", ref: "1 Samuel 10" },
+  { sujeito: "Isaías", descricao: "profetizou o nascimento virginal do Messias", ref: "Isaías 7:14" },
+  { sujeito: "Jeremias", descricao: "foi chamado o profeta dos lamentos por pregar num tempo de apostasia", ref: "Jeremias 1" },
+  { sujeito: "Ezequias", descricao: "recebeu mais quinze anos de vida por sua oração", ref: "2 Reis 20:1-6" },
+  { sujeito: "Paulo", descricao: "escreveu a maior parte das epístolas do Novo Testamento", ref: "Romanos-Filemom" },
+  { sujeito: "Pedro", descricao: "andou sobre as águas em direção a Jesus", ref: "Mateus 14:29" },
+  { sujeito: "Lázaro", descricao: "foi ressuscitado por Jesus após quatro dias no túmulo", ref: "João 11" },
+  { sujeito: "Esdras", descricao: "liderou o retorno dos exilados e reformou a lei em Jerusalém", ref: "Esdras 7" },
+  { sujeito: "Salomão", descricao: "pediu sabedoria a Deus quando lhe foi oferecida qualquer coisa", ref: "1 Reis 3:5-12" }
+];
+
+// ============================================================
+// DADOS — FATOS NUMÉRICOS
+// ============================================================
+
+var fatosNumericos = [
+  { texto: "Quantos anos viveu Matusalém, o homem mais velho da Bíblia?", resposta: "969", ref: "Gênesis 5:27" },
+  { texto: "Por quantos anos Israel errou no deserto antes de entrar em Canaã?", resposta: "40", ref: "Números 14:33" },
+  { texto: "Quantas tribos havia em Israel?", resposta: "12", ref: "Gênesis 49" },
+  { texto: "Por quantas moedas de prata Judas vendeu Jesus?", resposta: "30", ref: "Mateus 26:15" },
+  { texto: "Quantos livros há na Bíblia protestante completa?", resposta: "66", ref: "Cânon Protestante" },
+  { texto: "Quantos dias Jonas ficou no ventre do peixe?", resposta: "3", ref: "Jonas 1:17" },
+  { texto: "Quantos discípulos Jesus escolheu diretamente?", resposta: "12", ref: "Mateus 10:1-4" },
+  { texto: "Quantos anos durou a construção do templo de Salomão?", resposta: "7", ref: "1 Reis 6:38" },
+  { texto: "Quantas vezes Pedro negou a Jesus?", resposta: "3", ref: "Mateus 26:69-75" },
+  { texto: "Quantos homens Gideão usou para vencer os midianitas?", resposta: "300", ref: "Juízes 7:7" },
+  { texto: "Em quantos dias Deus criou o universo segundo Gênesis?", resposta: "6", ref: "Gênesis 1-2" },
+  { texto: "Quantos livros há no Antigo Testamento?", resposta: "39", ref: "Cânon Protestante" },
+  { texto: "Quantos livros há no Novo Testamento?", resposta: "27", ref: "Cânon Protestante" },
+  { texto: "Quantos salmos há no livro dos Salmos?", resposta: "150", ref: "Livro dos Salmos" },
+  { texto: "Quantos anos Abraão tinha quando Isaque nasceu?", resposta: "100", ref: "Gênesis 21:5" },
+  { texto: "Quantos dias Lázaro estava morto quando Jesus o ressuscitou?", resposta: "4", ref: "João 11:39" },
+  { texto: "Quantas pedras Davi apanhou para enfrentar Golias?", resposta: "5", ref: "1 Samuel 17:40" },
+  { texto: "Quantos anos durou o reinado de Davi em Israel?", resposta: "40", ref: "1 Reis 2:11" },
+  { texto: "Quantos dias Noé ficou na arca antes de ver a terra seca?", resposta: "150", ref: "Gênesis 7:24" },
+  { texto: "Quantos dias Neemias levou para reconstruir os muros de Jerusalém?", resposta: "52", ref: "Neemias 6:15" }
+];
+
+// ============================================================
+// DADOS — LIVROS DA BÍBLIA
+// ============================================================
+
+var livrosBiblia = [
+  "Gênesis", "Êxodo", "Levítico", "Números", "Deuteronômio",
+  "Josué", "Juízes", "Rute", "1 Samuel", "2 Samuel",
+  "1 Reis", "2 Reis", "1 Crônicas", "2 Crônicas", "Esdras",
+  "Neemias", "Ester", "Jó", "Salmos", "Provérbios",
+  "Eclesiastes", "Cantares", "Isaías", "Jeremias", "Lamentações",
+  "Ezequiel", "Daniel", "Oséias", "Joel", "Amós",
+  "Obadias", "Jonas", "Miquéias", "Naum", "Habacuque",
+  "Sofonias", "Ageu", "Zacarias", "Malaquias",
+  "Mateus", "Marcos", "Lucas", "João", "Atos",
+  "Romanos", "1 Coríntios", "2 Coríntios", "Gálatas", "Efésios",
+  "Filipenses", "Colossenses", "1 Tessalonicenses", "2 Tessalonicenses",
+  "1 Timóteo", "2 Timóteo", "Tito", "Filemom", "Hebreus",
+  "Tiago", "1 Pedro", "2 Pedro", "1 João", "2 João", "3 João",
+  "Judas", "Apocalipse"
+];
+
+var livrosAT = livrosBiblia.slice(0, 39);
+var livrosNT = livrosBiblia.slice(39);
+
+// ============================================================
+// DADOS — CITAÇÕES
+// ============================================================
+
+var citacoes = [
+  { texto: "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito", livro: "João", cap: 3, vers: 16 },
+  { texto: "Tudo posso naquele que me fortalece", livro: "Filipenses", cap: 4, vers: 13 },
+  { texto: "O Senhor é o meu pastor, nada me faltará", livro: "Salmos", cap: 23, vers: 1 },
+  { texto: "No princípio criou Deus os céus e a terra", livro: "Gênesis", cap: 1, vers: 1 },
+  { texto: "Porque pela graça sois salvos, mediante a fé", livro: "Efésios", cap: 2, vers: 8 },
+  { texto: "Confia no Senhor de todo o teu coração", livro: "Provérbios", cap: 3, vers: 5 },
+  { texto: "O salário do pecado é a morte, mas o dom gratuito de Deus é a vida eterna", livro: "Romanos", cap: 6, vers: 23 },
+  { texto: "Eu sou o caminho, a verdade e a vida", livro: "João", cap: 14, vers: 6 },
+  { texto: "No começo era o Verbo, e o Verbo estava com Deus", livro: "João", cap: 1, vers: 1 },
+  { texto: "Amarás o Senhor teu Deus de todo o teu coração", livro: "Mateus", cap: 22, vers: 37 },
+  { texto: "Porque para mim o viver é Cristo e o morrer é ganho", livro: "Filipenses", cap: 1, vers: 21 },
+  { texto: "A fé é o firme fundamento das coisas que se esperam", livro: "Hebreus", cap: 11, vers: 1 },
+  { texto: "Buscai primeiro o reino de Deus e a sua justiça", livro: "Mateus", cap: 6, vers: 33 },
+  { texto: "Seja a vossa palavra sempre com graça, temperada com sal", livro: "Colossenses", cap: 4, vers: 6 },
+  { texto: "A palavra de Cristo habite em vós ricamente em toda a sabedoria", livro: "Colossenses", cap: 3, vers: 16 }
+];
+
+// ============================================================
+// VARIÁVEIS GLOBAIS DO QUIZ
+// ============================================================
+
+var TOTAL_PERGUNTAS = 200;
+var PERGUNTAS_POR_NIVEL = 10;
+var TOTAL_NIVEIS = 20;
+
+var niveis = [];
+var nivelAtual = 0;
+var indicePergunta = 0;
+var pontuacao = 0;
+var respondido = false;
+var acertosPorNivel = [];
+var perguntaAtual = null;
+
+var container = document.getElementById('quizContainer');
+
+// ============================================================
+// FUNÇÕES AUXILIARES
+// ============================================================
+
+function aleatorio(max) {
+  return Math.floor(Math.random() * max);
+}
+
+function escolherAleatorio(arr) {
+  if (!arr || arr.length === 0) return null;
+  return arr[aleatorio(arr.length)];
+}
+
+function gerarOpcoes(correta, pool, quantidade) {
+  if (!quantidade) quantidade = 3;
+  var filtrado = [];
+  var vistos = {};
+  for (var i = 0; i < pool.length; i++) {
+    if (pool[i] !== correta && !vistos[pool[i]]) {
+      vistos[pool[i]] = true;
+      filtrado.push(pool[i]);
+    }
+  }
+  filtrado.sort(function() { return Math.random() - 0.5; });
+  while (filtrado.length < quantidade) {
+    filtrado.push("Nenhum dos anteriores");
+  }
+  return filtrado.slice(0, quantidade);
+}
+
+// ============================================================
+// GERAÇÃO DE PERGUNTAS
+// ============================================================
+
+function gerarPergunta(dificuldade) {
+  var tipo = aleatorio(5);
+  var nomes = personagens.map(function(p) { return p.nome; });
+  var numeros = ["3","4","5","6","7","10","12","27","30","39","40","52","66","100","150","300","969"];
+
+  try {
+
+    if (dificuldade === 1) {
+
+      if (tipo <= 2) {
+        var evento = escolherAleatorio(eventos);
+        var erradas = gerarOpcoes(evento.sujeito, nomes);
+        var ops = erradas.concat([evento.sujeito]);
+        ops.sort(function() { return Math.random() - 0.5; });
+        return {
+          pergunta: "Quem " + evento.descricao + "?",
+          opcoes: ops,
+          correta: evento.sujeito,
+          referencia: evento.ref
+        };
+      } else {
+        var fato = escolherAleatorio(fatosNumericos);
+        var erradas = gerarOpcoes(fato.resposta, numeros);
+        var ops = erradas.concat([fato.resposta]);
+        ops.sort(function() { return Math.random() - 0.5; });
+        return {
+          pergunta: fato.texto,
+          opcoes: ops,
+          correta: fato.resposta,
+          referencia: fato.ref
+        };
+      }
+
+    } else if (dificuldade === 2) {
+
+      if (tipo <= 1) {
+        var evtsF = eventos.filter(function(e) { return e.sujeito !== "Jesus"; });
+        var evento = escolherAleatorio(evtsF);
+        var erradas = gerarOpcoes(evento.sujeito, nomes);
+        var ops = erradas.concat([evento.sujeito]);
+        ops.sort(function() { return Math.random() - 0.5; });
+        return {
+          pergunta: "Na Bíblia, quem " + evento.descricao + "?",
+          opcoes: ops,
+          correta: evento.sujeito,
+          referencia: evento.ref
+        };
+      } else if (tipo <= 3) {
+        var isAT = Math.random() > 0.5;
+        var livroCorreto = escolherAleatorio(isAT ? livrosAT : livrosNT);
+        var pool = isAT ? livrosNT : livrosAT;
+        var erradas = gerarOpcoes(livroCorreto, pool);
+        var ops = erradas.concat([livroCorreto]);
+        ops.sort(function() { return Math.random() - 0.5; });
+        var pergunta = isAT
+          ? "Qual destes livros pertence ao Antigo Testamento?"
+          : "Qual destes livros pertence ao Novo Testamento?";
+        return {
+          pergunta: pergunta,
+          opcoes: ops,
+          correta: livroCorreto,
+          referencia: "Cânon Bíblico"
+        };
+      } else {
+        var fato = escolherAleatorio(fatosNumericos);
+        var erradas = gerarOpcoes(fato.resposta, numeros);
+        var ops = erradas.concat([fato.resposta]);
+        ops.sort(function() { return Math.random() - 0.5; });
+        return {
+          pergunta: fato.texto,
+          opcoes: ops,
+          correta: fato.resposta,
+          referencia: fato.ref
+        };
+      }
+
+    } else {
+
+      if (tipo === 0) {
+        var citacao = escolherAleatorio(citacoes);
+        var refCorreta = citacao.livro + " " + citacao.cap + ":" + citacao.vers;
+        var ops = [
+          refCorreta,
+          citacao.livro + " " + (citacao.cap + 1) + ":" + (citacao.vers + 2),
+          escolherAleatorio(livrosNT) + " " + (aleatorio(5) + 1) + ":" + (aleatorio(15) + 1),
+          escolherAleatorio(livrosAT) + " " + (aleatorio(8) + 1) + ":" + (aleatorio(20) + 1)
+        ];
+        ops.sort(function() { return Math.random() - 0.5; });
+        return {
+          pergunta: "Qual a referencia exata de: " + citacao.texto + "?",
+          opcoes: ops,
+          correta: refCorreta,
+          referencia: refCorreta
+        };
+      } else if (tipo === 1) {
+        var livroCorreto = escolherAleatorio(livrosAT);
+        var erradas = gerarOpcoes(livroCorreto, livrosNT);
+        var ops = erradas.concat([livroCorreto]);
+        ops.sort(function() { return Math.random() - 0.5; });
+        return {
+          pergunta: "Qual destes livros pertence ao Antigo Testamento?",
+          opcoes: ops,
+          correta: livroCorreto,
+          referencia: "Cânon Bíblico"
+        };
+      } else {
+        var evento = escolherAleatorio(eventos);
+        var erradas = gerarOpcoes(evento.sujeito, nomes);
+        var ops = erradas.concat([evento.sujeito]);
+        ops.sort(function() { return Math.random() - 0.5; });
+        return {
+          pergunta: "Segundo as Escrituras, quem " + evento.descricao + "?",
+          opcoes: ops,
+          correta: evento.sujeito,
+          referencia: evento.ref
+        };
+      }
+
+    }
+
+  } catch(e) {
+    return {
+      pergunta: "Qual o primeiro livro da Bíblia?",
+      opcoes: ["Gênesis", "Êxodo", "Mateus", "Apocalipse"],
+      correta: "Gênesis",
+      referencia: "Gênesis 1:1"
+    };
+  }
+}
+
+function gerarTodasPerguntas() {
+  var perguntas = [];
+  var usadas = {};
+  for (var i = 0; i < TOTAL_PERGUNTAS; i++) {
+    var dif = i < 70 ? 1 : i < 140 ? 2 : 3;
+    var p;
+    var tentativas = 0;
+    do {
+      p = gerarPergunta(dif);
+      tentativas++;
+    } while (usadas[p.pergunta] && tentativas < 30);
+    usadas[p.pergunta] = true;
+    perguntas.push(p);
+  }
+  return perguntas;
+}
+
+// ============================================================
+// INICIAR QUIZ
+// ============================================================
+
+function iniciar() {
+  pontuacao = 0;
+  nivelAtual = 0;
+  indicePergunta = 0;
+  acertosPorNivel = [];
+  for (var i = 0; i < TOTAL_NIVEIS; i++) {
+    acertosPorNivel.push(0);
+  }
+  var todas = gerarTodasPerguntas();
+  niveis = [];
+  for (var i = 0; i < TOTAL_NIVEIS; i++) {
+    niveis.push(todas.slice(i * PERGUNTAS_POR_NIVEL, (i + 1) * PERGUNTAS_POR_NIVEL));
+  }
+  renderizarPergunta();
+}
+
+// ============================================================
+// RENDERIZAR PERGUNTA
+// ============================================================
+
+function renderizarPergunta() {
+  respondido = false;
+  perguntaAtual = niveis[nivelAtual][indicePergunta];
+  var perguntaGlobal = nivelAtual * PERGUNTAS_POR_NIVEL + indicePergunta + 1;
+  var progresso = Math.round((perguntaGlobal / TOTAL_PERGUNTAS) * 100);
+  var dificuldadeLabel = nivelAtual < 7 ? "INICIANTE" : nivelAtual < 14 ? "INTERMEDIARIO" : "AVANCADO";
+
+  var botoesHTML = "";
+  for (var i = 0; i < perguntaAtual.opcoes.length; i++) {
+    botoesHTML += '<button class="btn-opcao" onclick="handleResposta(' + i + ')">' + perguntaAtual.opcoes[i] + '</button>';
+  }
+
+  container.innerHTML =
+    '<div class="quiz-header" style="animation:fadeIn 0.4s">' +
+      '<div class="nivel-badge">NIVEL ' + (nivelAtual + 1) + ' ' + dificuldadeLabel + '</div>' +
+      '<div class="pontuacao">&#10022; ' + pontuacao + ' pts</div>' +
+      '<div class="progresso-texto">' + perguntaGlobal + ' / ' + TOTAL_PERGUNTAS + '</div>' +
+    '</div>' +
+    '<div class="barra-container">' +
+      '<div class="barra-fill" style="width:' + progresso + '%"></div>' +
+    '</div>' +
+    '<div class="card-pergunta">' +
+      '<div class="numero-pergunta">Pergunta ' + (indicePergunta + 1) + ' de ' + PERGUNTAS_POR_NIVEL + '</div>' +
+      '<div class="texto-pergunta">' + perguntaAtual.pergunta + '</div>' +
+    '</div>' +
+    '<div class="opcoes-grid" id="opcoesGrid">' + botoesHTML + '</div>' +
+    '<div id="feedbackArea"></div>';
+}
+
+// ============================================================
+// RESPOSTA
+// ============================================================
+
+function handleResposta(idx) {
+  if (respondido) return;
+  respondido = true;
+
+  var opcaoEscolhida = perguntaAtual.opcoes[idx];
+  var acertou = (opcaoEscolhida === perguntaAtual.correta);
+
+  var botoes = document.querySelectorAll('.btn-opcao');
+  for (var i = 0; i < botoes.length; i++) {
+    botoes[i].disabled = true;
+    if (perguntaAtual.opcoes[i] === perguntaAtual.correta) {
+      botoes[i].className += ' correta';
+    } else if (i === idx) {
+      botoes[i].className += ' errada';
+    }
+  }
+
+  if (acertou) {
+    if (nivelAtual < 7) {
+      pontuacao += 5;
+    } else if (nivelAtual < 14) {
+      pontuacao += 10;
+    } else {
+      pontuacao += 15;
+    }
+    acertosPorNivel[nivelAtual]++;
+  }
+
+  var labelProxima;
+  if (indicePergunta < PERGUNTAS_POR_NIVEL - 1) {
+    labelProxima = "PROXIMA PERGUNTA";
+  } else if (nivelAtual < TOTAL_NIVEIS - 1) {
+    labelProxima = "RESULTADO DO NIVEL";
+  } else {
+    labelProxima = "VER RESULTADO FINAL";
+  }
+
+  var feedbackTexto = acertou
+    ? "&#10022; Correto! Muito bem!"
+    : "Resposta incorreta. A resposta certa e: <strong>" + perguntaAtual.correta + "</strong>";
+
+  document.getElementById('feedbackArea').innerHTML =
+    '<div class="feedback-box ' + (acertou ? 'acerto' : 'erro') + '">' +
+      feedbackTexto +
+      '<div class="feedback-ref">Referencia: ' + perguntaAtual.referencia + '</div>' +
+    '</div>' +
+    '<button class="btn-proxima" onclick="proxima()">' + labelProxima + '</button>';
+}
+
+// ============================================================
+// PRÓXIMA / RESULTADO
+// ============================================================
+
+function proxima() {
+  indicePergunta++;
+  if (indicePergunta >= PERGUNTAS_POR_NIVEL) {
+    mostrarResultadoNivel();
+  } else {
+    renderizarPergunta();
+  }
+}
+
+function mostrarResultadoNivel() {
+  var acertos = acertosPorNivel[nivelAtual];
+  var percentual = Math.round((acertos / PERGUNTAS_POR_NIVEL) * 100);
+  var estrelas = percentual >= 80 ? "&#9733;&#9733;&#9733;" : percentual >= 50 ? "&#9733;&#9733;&#9734;" : "&#9733;&#9734;&#9734;";
+  var mensagem;
+  if (percentual >= 80) {
+    mensagem = "Bem-aventurado o homem que acha a sabedoria. Pv 3:13";
+  } else if (percentual >= 50) {
+    mensagem = "A instrucao do sabio e fonte de vida. Pv 13:14";
+  } else {
+    mensagem = "O inicio da sabedoria e o temor do Senhor. Sl 111:10";
+  }
+
+  var ehFinal = (nivelAtual >= TOTAL_NIVEIS - 1);
+  var acaoBtn = ehFinal ? "mostrarResultadoFinal()" : "avancarNivel()";
+  var labelBtn = ehFinal ? "VER RESULTADO FINAL" : "PROXIMO NIVEL";
+
+  container.innerHTML =
+    '<div class="resultado-nivel">' +
+      '<div class="ornamento" style="opacity:0.5">&#10022; &#10022; &#10022;</div>' +
+      '<h2>Nivel ' + (nivelAtual + 1) + ' Concluido</h2>' +
+      '<div class="nota">' + acertos + '<span style="font-size:1.5rem;color:var(--texto-fraco)">/' + PERGUNTAS_POR_NIVEL + '</span></div>' +
+      '<div class="estrelas">' + estrelas + '</div>' +
+      '<p>' + mensagem + '</p>' +
+      '<button class="btn-inicio" onclick="' + acaoBtn + '">' + labelBtn + '</button>' +
+    '</div>';
+}
+
+function avancarNivel() {
+  nivelAtual++;
+  indicePergunta = 0;
+  renderizarPergunta();
+}
+
+function mostrarResultadoFinal() {
+  var totalAcertos = 0;
+  for (var i = 0; i < acertosPorNivel.length; i++) {
+    totalAcertos += acertosPorNivel[i];
+  }
+  var percentual = Math.round((totalAcertos / TOTAL_PERGUNTAS) * 100);
+
+  var titulo;
+  if (percentual >= 90) {
+    titulo = "Mestre da Palavra";
+  } else if (percentual >= 70) {
+    titulo = "Servo Fiel";
+  } else if (percentual >= 50) {
+    titulo = "Estudante das Escrituras";
+  } else {
+    titulo = "Caminhante na Fe";
+  }
+
+  var versTxt, versRef;
+  if (percentual >= 70) {
+    versTxt = "Bem-aventurado o homem que medita na sua lei de dia e de noite.";
+    versRef = "Salmos 1:2";
+  } else {
+    versTxt = "A palavra de Cristo habite em vos ricamente em toda a sabedoria.";
+    versRef = "Colossenses 3:16";
+  }
+
+  container.innerHTML =
+    '<div class="resultado-final">' +
+      '<div class="ornamento">&#10022; &#10022; &#10022;</div>' +
+      '<h1>' + titulo + '</h1>' +
+      '<div class="total-score">' + totalAcertos + '</div>' +
+      '<div class="sub-score">' + totalAcertos + ' acertos de ' + TOTAL_PERGUNTAS + ' perguntas &bull; ' + percentual + '% de aproveitamento</div>' +
+      '<div class="pontuacao" style="font-size:1.3rem;margin-bottom:16px">Pontuacao total: ' + pontuacao + ' pts</div>' +
+      '<div class="versiculo-final">' +
+        versTxt +
+        '<cite>' + versRef + '</cite>' +
+      '</div>' +
+      '<button class="btn-inicio" onclick="iniciar()">JOGAR NOVAMENTE</button>' +
+    '</div>';
+}
+
+</script>
+</body>
+</html>
